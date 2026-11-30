@@ -12,7 +12,8 @@ public class UIButtonEvent : MonoBehaviour
         RandomColor,
         LoadScene,
         Quit,
-        TogglePanel
+        TogglePanel,
+        CheckTrainer
     }
 
     public ButtonAction action = ButtonAction.None;
@@ -20,6 +21,7 @@ public class UIButtonEvent : MonoBehaviour
     public Color color = Color.green;
     public string sceneName;
     public GameObject panel;
+    public ToyCleanupTrainer trainer;
 
     Button m_Button;
 
@@ -61,6 +63,11 @@ public class UIButtonEvent : MonoBehaviour
             case ButtonAction.TogglePanel:
                 if (panel != null)
                     panel.SetActive(!panel.activeSelf);
+                break;
+
+            case ButtonAction.CheckTrainer:
+                if (trainer != null)
+                    trainer.PressCheck();
                 break;
         }
     }

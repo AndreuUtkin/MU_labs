@@ -11,13 +11,16 @@ Unity-проект с лабораторными работами (ЛР1, ЛР2,
 | ЛР2 | `Assets/Labs/Scenes/Lab2_Locomotion.unity` | Перемещение (Continuous/Dynamic Move + Teleportation), 4 Teleport Anchor, изменён цвет луча интерактора, кнопка показывает информационное сообщение |
 | ЛР3 | `Assets/Labs/Scenes/Lab3_Interaction.unity` | XR Grab Interactable (Movement Type = Velocity Tracking), кнопка создаёт куб, дверь на Hinge Joint + ручка с Fixed Joint |
 | ЛР4 | `Assets/Labs/Scenes/Lab4_UI.unity` | VR-интерфейс: World Space Canvas + `Tracked Device Graphic Raycaster`, кнопки меняют цвет объекта, Slider меняет оттенок, Toggle включает свет, звук при нажатии кнопок |
-| ЛР4 | `Assets/Labs/Scenes/Lab4_Menu.unity` | Сцена главного меню: кнопки «Запустить» (грузит Lab4_UI), «Опции» (панель с Toggle звука и Slider громкости), «Выход»; звук интерфейса |
+| ЛР4 | `Assets/Labs/Scenes/Lab4_Menu.unity` | Сцена главного меню: кнопки «ЗАПУСТИТЬ» (грузит тренажёр Lab6_Trainer), «НАСТРОЙКИ» (панель опций с Toggle звука и Slider громкости), «ВЫХОД»; звук интерфейса |
 | ЛР5 | `Assets/Labs/Scenes/Lab5_Scripting.unity` | 4 C#-скрипта: цвет при захвате/отпускании, звук при взаимодействии, GetComponent (изменение массы/силы), масштаб при наведении |
-| ЛР6 | `Assets/Labs/Scenes/Lab6_Trainer.unity` | Тренажёр: панель управления с кнопками и индикаторами, цепочка действий (последовательность нажатий), зона-триггер (Collider + Trigger) |
+| ЛР6 | `Assets/Labs/Scenes/Lab6_Trainer.unity` | «Супер-лаба»: тренажёр «уборка игрушек» (4 игрушки в коробку, 25 баллов за игрушку = 100), музыка при захвате и подсветка игрушки в коробке, дверь на Hinge Joint + Fixed Joint, World-space UI, зона-триггер, 6 Teleport Anchor |
+
+Во всех сценах игрок не проходит сквозь стены и мебель (`PlayerCollision` на XR Origin:
+капсульный sweep вокруг головы + выталкивание, если застрял в геометрии).
 
 ## Требования
 
-- **Unity 6000.4.5f1** (Unity 6). В методичке указана 2022.3.36f — проект сделан на установленной версии Unity 6;
+- **Unity 6000.6.10f1** (Unity 6). В методичке указана 2022.3.36f — проект сделан на установленной версии Unity 6;
   XR Interaction Toolkit здесь версии **3.x** (в методичке — 2.5), поэтому часть названий компонентов обновилась
   (см. раздел «Отличия XRI 3.x»).
 - Пакеты (уже в `Packages/manifest.json`):
@@ -52,9 +55,12 @@ Assets/
   Labs/
     Scenes/      — сцены лабораторных работ (Lab1, Lab2, Lab3, Lab4_UI, Lab4_Menu, Lab5, Lab6)
     Scripts/     — C#-скрипты (см. таблицу ниже)
-    Materials/   — материалы сцен
-    Models/      — BlenderTable.fbx (модель из Blender, ЛР1)
-    Audio/       — тональные звуки (ЛР4, ЛР5)
+    Materials/   — материалы сцен (в т.ч. WallPicture.mat для картины)
+    Models/      — BlenderTable.fbx (модель из Blender, ЛР1) + Kenney/ (CC0-мебель, игрушки, еда)
+    Textures/    — detsad.png (картина на стенах во всех лабах)
+    Audio/       — тональные звуки (ЛР4, ЛР5), мелодия захвата (ЛР6)
+  TextMesh Pro/  — ресурсы TMP и LiberationSans.ttf (шрифт UI-текста в сценах)
+  Screenshots/   — автогенерируемые скриншоты (в git не попадают)
   Samples/XR Interaction Toolkit/3.7.0/
     Starter Assets/   — XR Origin (XR Rig), UI, префабы XRI
     XR Device Simulator/ — симулятор контроллеров
@@ -74,6 +80,9 @@ Assets/
 | `InfoMessageButton` | Показывает информационное сообщение по нажатию | ЛР2 |
 | `IndicatorLight` | Индикатор (выкл/вкл — цвет + свечение) | ЛР6 |
 | `TrainerSequence` | Проверяет правильную последовательность нажатий | ЛР6 |
+| `PrizeChest` | Открывает крышку сундука и показывает сюрприз после тренажёра | ЛР6 |
+| `HingeDoor` | Качание двери/крышки вокруг оси (без физики, кинематически) | ЛР1–6 |
+| `PlayerCollision` | Не даёт игроку проходить сквозь стены и мебель | все |
 | `TriggerZone` | Реагирует на вход контроллера в зону (OnTriggerEnter/Exit) | ЛР6 |
 | `UIButtonEvent` | Действие кнопки UI: смена цвета объекта, загрузка сцены, выход, показать/скрыть панель | ЛР4 |
 | `UIButtonSound` | Звук при нажатии кнопки интерфейса | ЛР4 |
@@ -101,7 +110,11 @@ Assets/
 - Меню **Tools → Rebuild Lab Scenes** — метод `LabBuilder.BuildAll()` (пересобирает все сцены, через `-executeMethod LabBuilder.BuildAll`).
 - Меню **Tools → Rebuild Lab4 UI Scenes** — метод `LabBuilder.BuildLab4Only()` (собирает только `Lab4_UI` и `Lab4_Menu`, не трогая остальные сцены).
 - `XRConfigurator.Configure()` — настраивает XR Plug-in Management + OpenXR.
-- `SceneValidator.ValidateAll()` — проверяет сцены (нет ли «missing script»/материалов).
+- `SceneValidator.ValidateAll()` — проверяет сцены: missing scripts/материалы, наличие
+  механик по каждой лабе (анкоры, захваты, дверь, UI, скрипты), контраст текста
+  на табличке ЛР2, что игрок не заспавнен внутри геометрии. Возвращает код 1 при ошибках.
+- `PlayerCollisionQA.Run()` — поведенческий тест столкновений (упор в стену + проход в дверной проём).
+- `ScreenshotQA.Run()` — пиксельная проверка читаемости сообщения в ЛР2.
 - `SceneDump` — выгружает иерархию сцен в текст.
 
 > Сцены ЛР4 генерируются тем же способом. После первого открытия проекта, если сцен

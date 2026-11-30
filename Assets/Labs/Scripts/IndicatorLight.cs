@@ -16,6 +16,9 @@ public class IndicatorLight : MonoBehaviour
     float m_BlinkTimer;
     float m_ResetTimer;
 
+    /// <summary>True while the indicator is lit (before any blink phase is applied).</summary>
+    public bool IsOn => m_On;
+
     void Awake()
     {
         var renderer = GetComponent<Renderer>();
