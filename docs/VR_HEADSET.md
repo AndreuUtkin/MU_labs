@@ -20,7 +20,9 @@
   `OculusTouch`, `MetaQuestTouchPlus`, `ValveIndex`, `HTCVive`, `MicrosoftMotion`,
   `KHRSimple`, `HPReverbG2` и **Meta Quest Support**, ставит `Single Pass Instanced`.
   Вызывается автоматически из `LabBuilder.BuildAll()`.
-- `EditorOnlySimulator.cs` — выключает XR Device Simulator вне редактора (в сборке).
+- `StripEditorSimulatorOnBuild.cs` — при **сборке игрока** удаляет объект `XR Device Simulator`
+  из сцены (в Play-режиме редактора он остаётся для проверки без шлема). Плюс
+  `EditorOnlySimulator` как подстраховка на рантайме.
 - `XrBootCheck.cs` — пишет в лог, найден ли реальный HMD; если нет — подсказывает, что
   чинить (раньше это была «тихая» чёрный экран).
 - `LabBuilder.CreateBaseScene` — ставит плоский ambient и добавляет объект `XR_Diagnostics`.
