@@ -14,17 +14,18 @@ using UnityEngine.XR.OpenXR.Features;
 // starts with no XR at all (nothing visible in the headset).
 public static class XRConfigurator
 {
-    // Interaction profiles + Meta Quest support, enabled for both targets.
-    static readonly string[] s_FeatureIds =
+    // Interaction profiles + Meta Quest support, matched by feature TYPE NAME
+    // (robust across OpenXR package versions; no internal ids).
+    static readonly string[] s_FeatureTypes =
     {
-        "com.unity.openxr.feature.input.oculustouch",
-        "com.unity.openxr.feature.input.metaquestplus",
-        "com.unity.openxr.feature.input.valveindex",
-        "com.unity.openxr.feature.input.htcvive",
-        "com.unity.openxr.feature.input.microsoftmotioncontroller",
-        "com.unity.openxr.feature.input.khrsimpleprofile",
-        "com.unity.openxr.feature.input.hpreverb",
-        "com.unity.openxr.feature.metaquest",
+        "OculusTouchControllerProfile",
+        "MetaQuestTouchPlusControllerProfile",
+        "ValveIndexControllerProfile",
+        "HTCViveControllerProfile",
+        "MicrosoftMotionControllerProfile",
+        "KHRSimpleControllerProfile",
+        "HPReverbG2ControllerProfile",
+        "MetaQuestFeature",
     };
 
     public static void Configure()
@@ -85,9 +86,10 @@ public static class XRConfigurator
 
             foreach (var feature in settings.GetFeatures<OpenXRFeature>())
             {
-                foreach (var id in s_FeatureIds)
+                var typeName = feature.GetType().Name;
+                foreach (var wanted in s_FeatureTypes)
                 {
-                    if (feature.featureId == id)
+                    if (typeName == wanted)
                     {
                         feature.enabled = true;
                         EditorUtility.SetDirty(feature);
