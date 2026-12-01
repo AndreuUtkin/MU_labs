@@ -2,15 +2,54 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.XR.Management;
 using UnityEditor.XR.Management.Metadata;
+using UnityEditor.XR.OpenXR.Features;
 using UnityEngine;
 using UnityEngine.XR.Management;
+using UnityEngine.XR.OpenXR;
+using UnityEngine.XR.OpenXR.Features;
 
+// Configures XR Plug-in Management + OpenXR for BOTH desktop (Standalone) and
+// headset-standalone (Android/Quest), assigns the OpenXR loader and enables the
+// common controller interaction profiles. Without the Android pass a Quest APK
+// starts with no XR at all (nothing visible in the headset).
 public static class XRConfigurator
 {
+    // Interaction profiles + Meta Quest support, matched by feature TYPE NAME
+    // (robust across OpenXR package versions; no internal ids).
+    static readonly string[] s_FeatureTypes =
+    {
+        "OculusTouchControllerProfile",
+        "MetaQuestTouchPlusControllerProfile",
+        "ValveIndexControllerProfile",
+        "HTCViveControllerProfile",
+        "MicrosoftMotionControllerProfile",
+        "KHRSimpleControllerProfile",
+        "HPReverbG2ControllerProfile",
+        "MetaQuestFeature",
+    };
+
     public static void Configure()
     {
-        var buildTargetGroup = BuildTargetGroup.Standalone;
+        TryConfigureGroup(BuildTargetGroup.Standalone);
+        TryConfigureGroup(BuildTargetGroup.Android);
+        AssetDatabase.SaveAssets();
+        Debug.Log("[XRConfigurator] OpenXR configured for Standalone + Android; interaction profiles enabled.");
+    }
 
+    static void TryConfigureGroup(BuildTargetGroup group)
+    {
+        try
+        {
+            ConfigureGroup(group);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[XRConfigurator] could not configure " + group + ": " + e.Message);
+        }
+    }
+
+    static void ConfigureGroup(BuildTargetGroup group)
+    {
         if (!EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.settingsKey, out XRGeneralSettingsPerBuildTarget perTarget) || perTarget == null)
         {
             perTarget = ScriptableObject.CreateInstance<XRGeneralSettingsPerBuildTarget>();
@@ -19,26 +58,50 @@ public static class XRConfigurator
             EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, perTarget, true);
         }
 
-        if (!perTarget.HasSettingsForBuildTarget(buildTargetGroup))
+        if (!perTarget.HasSettingsForBuildTarget(group))
         {
-            perTarget.CreateDefaultSettingsForBuildTarget(buildTargetGroup);
+            perTarget.CreateDefaultSettingsForBuildTarget(group);
             AssetDatabase.SaveAssets();
         }
 
-        if (!perTarget.HasManagerSettingsForBuildTarget(buildTargetGroup))
+        if (!perTarget.HasManagerSettingsForBuildTarget(group))
         {
-            perTarget.CreateDefaultManagerSettingsForBuildTarget(buildTargetGroup);
+            perTarget.CreateDefaultManagerSettingsForBuildTarget(group);
             AssetDatabase.SaveAssets();
         }
 
-        var manager = perTarget.ManagerSettingsForBuildTarget(buildTargetGroup);
+        var manager = perTarget.ManagerSettingsForBuildTarget(group);
         if (manager != null)
         {
-            XRPackageMetadataStore.AssignLoader(manager, "UnityEngine.XR.OpenXR.OpenXRLoader", buildTargetGroup);
+            XRPackageMetadataStore.AssignLoader(manager, "UnityEngine.XR.OpenXR.OpenXRLoader", group);
+            manager.automaticLoading = true;
+            manager.automaticRunning = true;
             EditorUtility.SetDirty(manager);
         }
 
-        AssetDatabase.SaveAssets();
-        Debug.Log("[XRConfigurator] XR Plug-in Management configured (OpenXR loader assigned for Standalone).");
+        var settings = OpenXRSettings.GetSettingsForBuildTargetGroup(group);
+        if (settings != null)
+        {
+            settings.renderMode = OpenXRSettings.RenderMode.SinglePassInstanced;
+
+            foreach (var feature in settings.GetFeatures<OpenXRFeature>())
+            {
+                var typeName = feature.GetType().Name;
+                foreach (var wanted in s_FeatureTypes)
+                {
+                    if (typeName == wanted)
+                    {
+                        feature.enabled = true;
+                        EditorUtility.SetDirty(feature);
+                        break;
+                    }
+                }
+            }
+
+            EditorUtility.SetDirty(settings);
+            FeatureHelpers.RefreshFeatures(group);
+        }
+
+        Debug.Log($"[XRConfigurator] configured group: {group}");
     }
 }

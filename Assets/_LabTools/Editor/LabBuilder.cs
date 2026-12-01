@@ -100,13 +100,25 @@ public static class LabBuilder
         scene.name = sceneName;
 
         CreateDirectionalLight();
+        // Guarantee the scene is lit even without baked lighting / a skybox, so a
+        // freshly built headset scene is never pitch black.
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.45f, 0.46f, 0.5f);
+
         if (addFloor)
             CreateFloor();
         CreateXrOrigin();
         CreateInteractionManager();
         CreateEventSystem();
         if (addSimulator && AssetDatabase.LoadAssetAtPath<GameObject>(SimulatorPrefab) != null)
-            InstantiatePrefab(SimulatorPrefab);
+        {
+            var sim = InstantiatePrefab(SimulatorPrefab);
+            if (sim != null)
+                sim.AddComponent<EditorOnlySimulator>();
+        }
+
+        var diag = new GameObject("XR_Diagnostics");
+        diag.AddComponent<XrBootCheck>();
 
         return scene;
     }
