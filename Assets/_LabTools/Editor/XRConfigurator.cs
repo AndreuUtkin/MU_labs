@@ -6,6 +6,7 @@ using UnityEditor.XR.OpenXR.Features;
 using UnityEngine;
 using UnityEngine.XR.Management;
 using UnityEngine.XR.OpenXR;
+using UnityEngine.XR.OpenXR.Features;
 
 // Configures XR Plug-in Management + OpenXR for BOTH desktop (Standalone) and
 // headset-standalone (Android/Quest), assigns the OpenXR loader and enables the
