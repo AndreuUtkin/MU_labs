@@ -94,7 +94,7 @@ public static class LabBuilder
     // Shared scene scaffolding
     // ---------------------------------------------------------------------
 
-    static Scene CreateBaseScene(string sceneName, bool addFloor = false, bool addSimulator = true)
+    static Scene CreateBaseScene(string sceneName, bool addFloor = false, bool addSimulator = false)
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         scene.name = sceneName;

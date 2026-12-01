@@ -14,7 +14,11 @@ public class XrBootCheck : MonoBehaviour
         var devices = new List<InputDevice>();
         InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.HeadMounted, devices);
 
-        if (devices.Count == 0)
+        if (devices.Count == 0 && Application.isEditor && !XRSettings.isDeviceActive)
+        {
+            Debug.Log("[XrBootCheck] Editor simulator mode: OpenXR is off on PC, no real HMD expected (Tools/XR to switch).");
+        }
+        else if (devices.Count == 0)
         {
             Debug.LogWarning("[XrBootCheck] XR head-mounted device NOT detected. " +
                 "Объекты не видны? Проверьте: Project Settings -> XR Plug-in Management -> OpenXR включён " +

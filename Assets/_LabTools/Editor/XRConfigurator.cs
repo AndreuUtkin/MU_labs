@@ -30,10 +30,11 @@ public static class XRConfigurator
 
     public static void Configure()
     {
-        TryConfigureGroup(BuildTargetGroup.Standalone);
+        if (XRModeSwitch.StandaloneOpenXREnabled)
+            TryConfigureGroup(BuildTargetGroup.Standalone);
         TryConfigureGroup(BuildTargetGroup.Android);
         AssetDatabase.SaveAssets();
-        Debug.Log("[XRConfigurator] OpenXR configured for Standalone + Android; interaction profiles enabled.");
+        Debug.Log("[XRConfigurator] OpenXR configured for " + (XRModeSwitch.StandaloneOpenXREnabled ? "Standalone + Android" : "Android only (PC simulator mode, see Tools/XR)") + "; interaction profiles enabled.");
     }
 
     static void TryConfigureGroup(BuildTargetGroup group)
