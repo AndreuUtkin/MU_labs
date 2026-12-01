@@ -22,8 +22,7 @@ public class XrBootCheck : MonoBehaviour
         }
         else
         {
-            Debug.Log("[XrBootCheck] XR HMD active: " + devices[0].name +
-                      " | XRSettings.isDeviceActive=" + XRSettings.isDeviceActive);
+            Debug.Log("[XrBootCheck] XR HMD active: " + devices[0].name);
         }
     }
 }
