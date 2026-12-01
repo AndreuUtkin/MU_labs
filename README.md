@@ -8,6 +8,7 @@ Unity-проект с лабораторными работами (ЛР1, ЛР2,
 | Лаба | Файл сцены | Что реализовано |
 |------|-----------|-----------------|
 | ЛР1 | `Assets/Labs/Scenes/Lab1_Setup.unity` | Настроен XR-проект (XR Plug-in Management + OpenXR), собрано помещение (комната), импортирована 3D-модель из Blender (FBX), размещён игрок (XR Origin) |
+| ЛР1.1 | `Assets/Labs/Scenes/Lab1_Setup.unity` | «Рабочее место в атомной отрасли»: настройка освещения (ambient Trilight + направленный + потолочный + рабочий прожектор + заполняющий и акцентный), отчёт `Reports/ЛР1.1_Отчёт.docx`. Отдельной сцены нет — используется сцена ЛР1 |
 | ЛР2 | `Assets/Labs/Scenes/Lab2_Locomotion.unity` | Перемещение (Continuous/Dynamic Move + Teleportation), 4 Teleport Anchor, изменён цвет луча интерактора, кнопка показывает информационное сообщение |
 | ЛР3 | `Assets/Labs/Scenes/Lab3_Interaction.unity` | XR Grab Interactable (Movement Type = Velocity Tracking), кнопка создаёт куб, дверь на Hinge Joint + ручка с Fixed Joint |
 | ЛР4 | `Assets/Labs/Scenes/Lab4_UI.unity` | VR-интерфейс: World Space Canvas + `Tracked Device Graphic Raycaster`, кнопки меняют цвет объекта, Slider меняет оттенок, Toggle включает свет, звук при нажатии кнопок |
