@@ -52,3 +52,9 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Local player builds
+/*_Data/
+/UnityPlayer.so
+/*.x86_64
+*_BurstDebugInformation_DoNotShip/
