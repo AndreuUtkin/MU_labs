@@ -11,14 +11,14 @@ public static class XRModeSwitch
     const string Key = "MU_StandaloneOpenXR";
     const string LoaderId = "UnityEngine.XR.OpenXR.OpenXRLoader";
 
-    // Default: OFF on PC, so Play uses the simulator.
-    public static bool StandaloneOpenXREnabled => EditorPrefs.GetBool(Key, false);
+    // Default: ON on PC, so Play uses the real headset (SteamVR/OpenXR).
+    public static bool StandaloneOpenXREnabled => EditorPrefs.GetBool(Key, true);
 
     [MenuItem("Tools/XR/Simulator mode (OpenXR off on PC)")]
-    static void SimulatorMode() => Apply(false);
+    public static void SimulatorMode() => Apply(false);
 
     [MenuItem("Tools/XR/Headset mode (OpenXR on on PC)")]
-    static void HeadsetMode() => Apply(true);
+    public static void HeadsetMode() => Apply(true);
 
     public static void Apply(bool openXrOn)
     {

@@ -94,7 +94,7 @@ public static class LabBuilder
     // Shared scene scaffolding
     // ---------------------------------------------------------------------
 
-    static Scene CreateBaseScene(string sceneName, bool addFloor = false, bool addSimulator = false)
+    static Scene CreateBaseScene(string sceneName, bool addFloor = false, bool addSimulator = true)
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         scene.name = sceneName;
@@ -110,6 +110,7 @@ public static class LabBuilder
         CreateXrOrigin();
         CreateInteractionManager();
         CreateEventSystem();
+        new GameObject("LabSceneMenu").AddComponent<LabSceneMenu>();
         if (addSimulator && AssetDatabase.LoadAssetAtPath<GameObject>(SimulatorPrefab) != null)
         {
             var sim = InstantiatePrefab(SimulatorPrefab);
@@ -303,7 +304,7 @@ public static class LabBuilder
         var scene = CreateBaseScene("Lab4");
 
         // Object whose colour is changed from the UI.
-        var target = CreateBox("Color_Target", null, new Vector3(-1.3f, 0.75f, 1.6f), Vector3.one * 0.4f, new Color(0.6f, 0.6f, 0.6f));
+        var target = CreateBox("Color_Target", null, new Vector3(-1.3f, 0.904f, 1.6f), Vector3.one * 0.4f, new Color(0.6f, 0.6f, 0.6f));
 
         // A point light toggled from the UI.
         var lightGo = new GameObject("UI_Light");
