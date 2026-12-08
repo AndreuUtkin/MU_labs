@@ -1,19 +1,21 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+// Связывает UI-переключатель (Toggle) со светом: включает/выключает заданный Light
+// и красит индикатор (зелёный при включении, красный при выключении).
 [RequireComponent(typeof(Toggle))]
 public class UILightToggle : MonoBehaviour
 {
-    public Light targetLight;
-    public Renderer indicator;
+    public Light targetLight;   // Источник света, которым управляем.
+    public Renderer indicator;  // Индикатор состояния (необязательно).
 
-    Toggle m_Toggle;
+    Toggle m_Toggle; // Кэш переключателя.
 
     void Awake()
     {
         m_Toggle = GetComponent<Toggle>();
         m_Toggle.onValueChanged.AddListener(OnChanged);
-        OnChanged(m_Toggle.isOn);
+        OnChanged(m_Toggle.isOn); // Применяем начальное состояние.
     }
 
     void OnDestroy()
@@ -22,6 +24,7 @@ public class UILightToggle : MonoBehaviour
             m_Toggle.onValueChanged.RemoveListener(OnChanged);
     }
 
+    // Включение/выключение света и подкраска индикатора.
     void OnChanged(bool on)
     {
         if (targetLight != null)

@@ -2,62 +2,69 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-// Drives a swing around a local axis (Y for doors, X for a chest lid).
+// Вращает объект вокруг локальной оси — открывает/закрывает дверь (ось Y) или крышку
+// сундука (ось X), как на петлях.
 //
-// The handle subscribes here at runtime, in Awake(). Wiring the XRGrabInteractable
-// events from the editor build script does NOT survive saving the scene (listeners
-// added at edit time are runtime-only), which is why the door used to stay shut.
+// Важно: ручка подписывается на события здесь, в Awake() (во время выполнения).
+// Подписка на события XRGrabInteractable из скрипта сборки сцены в редакторе НЕ
+// сохраняется вместе со сценой (слушатели, добавленные в режиме редактирования,
+// существуют только в рантайме). Именно поэтому раньше дверь «застревала» закрытой.
 public class HingeDoor : MonoBehaviour
 {
-    [Tooltip("Grab interactable on the handle; opening/closing follows its selection.")]
+    [Tooltip("Интерактивный объект захвата на ручке; открытие/закрытие следует за его выбором.")]
     public XRGrabInteractable handle;
-    [Tooltip("Local axis the object swings around (Y for a door, X for a lid).")]
+    [Tooltip("Локальная ось, вокруг которой поворачивается объект (Y для двери, X для крышки).")]
     public Vector3 axis = Vector3.up;
-    [Tooltip("Target rotation (degrees) around the hinge axis when open.")]
+    [Tooltip("Целевой угол поворота (в градусах) вокруг оси петли в открытом состоянии.")]
     public float openAngle = -75f;
-    [Tooltip("Swing speed in degrees per second.")]
+    [Tooltip("Скорость поворота в градусах в секунду.")]
     public float speed = 90f;
-    [Tooltip("Close again when the handle is released. Off keeps the door where it was left.")]
+    [Tooltip("Закрывать снова при отпускании ручки. Если выключено — дверь остаётся там, где её оставили.")]
     public bool closeOnRelease;
 
-    float m_CurrentAngle;
-    float m_TargetAngle;
+    float m_CurrentAngle; // Текущий угол поворота (двигается к целевому).
+    float m_TargetAngle;  // Целевой угол: 0 — закрыто, openAngle — открыто.
 
-    // The handle has its own kinematic Rigidbody (required by XRGrabInteractable).
-    // A Rigidbody nested under another Rigidbody does not inherit the parent's
-    // transform, so the handle would stay in the air when the door swings. We cache
-    // its rest pose and re-place it on the door every frame in LateUpdate instead.
-    Vector3 m_HandleLocalPos;
-    Quaternion m_HandleLocalRot;
-    bool m_HasHandleRest;
+    // У ручки есть собственный кинематический Rigidbody (это требование XRGrabInteractable).
+    // Rigidbody, вложенный в другой Rigidbody, не наследует трансформацию родителя,
+    // поэтому ручка «зависала бы» в воздухе при повороте двери. Мы запоминаем её
+    // положение покоя и каждый кадр в LateUpdate заново ставим её на дверь.
+    Vector3 m_HandleLocalPos;     // Позиция ручки относительно двери (в локальных координатах двери).
+    Quaternion m_HandleLocalRot;  // Поворот ручки относительно двери.
+    bool m_HasHandleRest;         // Удалось ли запомнить положение покоя ручки.
 
+    // Открыта ли дверь (целевой угол отличается от нуля).
     public bool IsOpen => !Mathf.Approximately(m_TargetAngle, 0f);
 
     void Awake()
     {
+        // Если ручка назначена в инспекторе — подписываемся на неё сразу.
         if (handle != null)
             Bind(handle);
     }
 
+    // Подписка на конкретную ручку (вызывается также извне для ленивой привязки).
     public void Bind(XRGrabInteractable grab)
     {
         if (grab == null)
             return;
         handle = grab;
+
+        // Сначала снимаем старые подписки (чтобы не задвоить), затем добавляем новые.
         grab.selectEntered.RemoveListener(OnGrabbed);
         grab.selectExited.RemoveListener(OnReleased);
         grab.selectEntered.AddListener(OnGrabbed);
         grab.selectExited.AddListener(OnReleased);
 
-        // Remember where the handle sits on the door while the door is closed.
+        // Запоминаем, где ручка стоит на двери, пока дверь закрыта (положение покоя).
         var t = grab.transform;
         m_HandleLocalPos = transform.InverseTransformPoint(t.position);
         m_HandleLocalRot = Quaternion.Inverse(transform.rotation) * t.rotation;
         m_HasHandleRest = true;
     }
 
-    // Grab toggles the door: first grab opens it, grabbing it again closes it.
-    // (With closeOnRelease on, it instead opens on grab and closes when let go.)
+    // Захват переключает дверь: первое взятие открывает, повторное — закрывает.
+    // (Если включён closeOnRelease — наоборот: открывает при захвате и закрывает при отпускании.)
     void OnGrabbed(SelectEnterEventArgs args)
     {
         if (closeOnRelease)
@@ -72,25 +79,27 @@ public class HingeDoor : MonoBehaviour
             Close();
     }
 
+    // Публичные методы управления состоянием двери.
     public void Open() => m_TargetAngle = openAngle;
     public void Close() => m_TargetAngle = 0f;
     public void Toggle() => m_TargetAngle = IsOpen ? 0f : openAngle;
 
     void Update()
     {
+        // Плавно (с заданной скоростью) двигаем текущий угол к целевому и поворачиваем объект.
         m_CurrentAngle = Mathf.MoveTowards(m_CurrentAngle, m_TargetAngle, speed * Time.deltaTime);
         transform.localRotation = Quaternion.AngleAxis(m_CurrentAngle, axis);
     }
 
-    // Re-place the handle on the (now rotated) door, overriding its Rigidbody which
-    // does not follow the parent Rigidbody on its own.
+    // Заново ставим ручку на (уже повёрнутую) дверь, переопределяя её Rigidbody,
+    // который сам не следует за Rigidbody-родителем.
     void LateUpdate()
     {
         if (!m_HasHandleRest || handle == null)
             return;
 
         handle.transform.SetPositionAndRotation(
-            transform.TransformPoint(m_HandleLocalPos),
-            transform.rotation * m_HandleLocalRot);
+            transform.TransformPoint(m_HandleLocalPos),   // Позиция ручки в мировых координатах после поворота двери.
+            transform.rotation * m_HandleLocalRot);        // И соответствующий поворот.
     }
 }

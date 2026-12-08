@@ -2,15 +2,16 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-// Single entry point for "ПРОВЕРИТЬ" in the toy trainer. One instance sits on the
-// physical button (XRSimpleInteractable); the UI button on the wall panel is wired to
-// the same trainer through UIButtonEvent.
+// Единая точка входа для кнопки «ПРОВЕРИТЬ» в тренажёре игрушек. Один экземпляр
+// висит на физической кнопке (XRSimpleInteractable); кнопка на настенной панели UI
+// привязана к тому же тренажёру через UIButtonEvent.
 public class TrainerCheckButton : MonoBehaviour
 {
-    public ToyCleanupTrainer trainer;
+    public ToyCleanupTrainer trainer; // Тренажёр, у которого вызываем проверку.
 
     void Awake()
     {
+        // Подписываемся на нажатие физической кнопки (если на объекте есть XRSimpleInteractable).
         var simple = GetComponent<XRSimpleInteractable>();
         if (simple != null)
             simple.selectEntered.AddListener(OnSelected);
@@ -18,11 +19,13 @@ public class TrainerCheckButton : MonoBehaviour
 
     void OnDestroy()
     {
+        // Отписываемся от события.
         var simple = GetComponent<XRSimpleInteractable>();
         if (simple != null)
             simple.selectEntered.RemoveListener(OnSelected);
     }
 
+    // При нажатии сообщаем тренажёру, что нужно выполнить проверку.
     void OnSelected(SelectEnterEventArgs args)
     {
         if (trainer != null)
